@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Comprar } from "@/components/loja/Comprar";
 import { Grade } from "@/components/loja/Card";
+import { Compartilhar } from "@/components/loja/Compartilhar";
 import { Dados } from "@/components/loja/Dados";
 import { Galeria } from "@/components/loja/Galeria";
 import { listarVitrine, produtoPorSlug, urlImagem } from "@/lib/catalogo";
@@ -47,6 +48,7 @@ export default async function PaginaProduto({ params }: P) {
             <dt>Pagamento</dt><dd>Pix</dd>
           </dl>
           <p className="pequeno suave">Contém peças pequenas. Não recomendado para menores de 3 anos.</p>
+          <Compartilhar key={p.slug} titulo={comMaterial(p.nome)} url={`${urlSite()}/produtos/${p.slug}`} foto={p.imagens[0] && urlImagem(p.imagens[0].id, "c")} arquivo={`${p.slug}.jpg`} />
         </div>
       </div>
       {outras.length > 0 && (

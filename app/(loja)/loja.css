@@ -65,6 +65,14 @@
 .ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; margin: 0; padding-top: 18px; border-top: 1.5px solid var(--linha); }
 .ficha dt { font-weight: 600; } .ficha dd { margin: 0; }
 
+.compartilhar { display: grid; gap: 14px; padding-top: 18px; border-top: 1.5px solid var(--linha); }
+.compartilhar h2 { font-size: 1.15rem; }
+.compartilhar ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 440px; }
+.compartilhar li > * { display: grid; gap: 6px; justify-items: center; width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: 600 .8rem/1.2 var(--corpo); text-align: center; text-decoration: none; cursor: pointer; }
+.compartilhar li span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--rosa-claro); transition: background .15s; }
+.compartilhar li > :hover span { background: var(--rosa); }
+.compartilhar .aviso .link { padding: 0; }
+
 .compra { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 26px; }
 .resumo { background: var(--rosa-claro); border-radius: 22px; padding: clamp(18px, 2.4vw, 28px); display: grid; gap: 14px; position: sticky; top: 88px; }
 .valores { display: grid; gap: 8px; margin: 0; }
