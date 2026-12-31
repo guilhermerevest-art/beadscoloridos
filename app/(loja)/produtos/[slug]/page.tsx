@@ -3,8 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Comprar } from "@/components/loja/Comprar";
+import { Grade } from "@/components/loja/Card";
+import { Dados } from "@/components/loja/Dados";
 import { Galeria } from "@/components/loja/Galeria";
-import { esgotado, produtoPorSlug, urlImagem } from "@/lib/catalogo";
+import { listarVitrine, produtoPorSlug, urlImagem } from "@/lib/catalogo";
+import { comMaterial, dadosProduto, descricaoProduto, previa, trilha } from "@/lib/seo";
 import { urlSite } from "@/lib/site";
 
 const obter = cache(produtoPorSlug);
@@ -13,24 +16,24 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await obter((await params).slug);
   if (!p) return { title: "Produto não encontrado" };
-  const description = p.descricao.slice(0, 155) || `${p.nome}, peça artesanal em hama beads.`;
-  return { title: p.nome, description, alternates: { canonical: `/produtos/${p.slug}` }, openGraph: { title: p.nome, description, images: p.imagens[0] ? [urlImagem(p.imagens[0].id, "g")] : [] } };
+  const title = comMaterial(p.nome), description = descricaoProduto(p), url = `/produtos/${p.slug}`, capa = p.imagens[0];
+  return { title, description, alternates: { canonical: url }, openGraph: previa({ title, description, url, imagem: capa && urlImagem(capa.id, "c") }) };
 }
 
 export default async function PaginaProduto({ params }: P) {
   const p = await obter((await params).slug);
   if (!p) notFound();
-  const precos = p.opcoes.map((o) => o.preco / 100);
-  const dados = {
-    "@context": "https://schema.org", "@type": "Product", name: p.nome, description: p.descricao, image: p.imagens.map((i) => urlSite() + urlImagem(i.id, "g")),
-    offers: { "@type": "AggregateOffer", priceCurrency: "BRL", lowPrice: Math.min(...precos), highPrice: Math.max(...precos), offerCount: precos.length, availability: `https://schema.org/${esgotado(p) ? "OutOfStock" : "InStock"}` },
-  };
+  const outras = p.categoria_slug ? (await listarVitrine({ categoria: p.categoria_slug, limite: 5 })).filter((o) => o.id !== p.id).slice(0, 4) : [];
+  const caminho: [string, string][] = [["Início", "/"], ["Produtos", "/produtos"]];
+  if (p.categoria_slug) caminho.push([p.categoria_nome!, `/categorias/${p.categoria_slug}`]);
+  caminho.push([p.nome, `/produtos/${p.slug}`]);
   return (
     <div className="caixa secao">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dados).replace(/</g, "\\u003c") }} />
+      <Dados json={dadosProduto(p, urlSite())} />
+      <Dados json={trilha(urlSite(), caminho)} />
       <nav aria-label="Você está em" className="pequeno" style={{ marginBottom: 18 }}>
         <Link className="link" href="/produtos">Produtos</Link>
-        {p.categoria_slug && <> / <Link className="link" href={`/produtos?categoria=${p.categoria_slug}`}>{p.categoria_nome}</Link></>}
+        {p.categoria_slug && <> / <Link className="link" href={`/categorias/${p.categoria_slug}`}>{p.categoria_nome}</Link></>}
       </nav>
       <div className="produto">
         <Galeria nome={p.nome} imagens={p.imagens} />
@@ -46,6 +49,12 @@ export default async function PaginaProduto({ params }: P) {
           <p className="pequeno suave">Contém peças pequenas. Não recomendado para menores de 3 anos.</p>
         </div>
       </div>
+      {outras.length > 0 && (
+        <section className="pilha" style={{ gap: 26, marginTop: 64 }} aria-labelledby="t-outras">
+          <div className="linha entre"><h2 id="t-outras">Mais em {p.categoria_nome}</h2><Link className="link" href={`/categorias/${p.categoria_slug}`}>Ver todos</Link></div>
+          <Grade produtos={outras} cedo={false} />
+        </section>
+      )}
     </div>
   );
 }

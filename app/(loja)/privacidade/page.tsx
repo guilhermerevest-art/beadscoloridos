@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { obterConfig } from "@/lib/config";
-export const metadata: Metadata = { title: "Privacidade" };
+export const metadata: Metadata = { title: "Privacidade", description: "Quais dados a Beads Coloridos guarda de quem compra, com quem compartilha e como pedir para ver, corrigir ou apagar.", alternates: { canonical: "/privacidade" } };
 export default async function P() {
   const c = await obterConfig();
   return (

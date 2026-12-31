@@ -1,24 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Contas } from "@/components/loja/Contas";
 import { Grade } from "@/components/loja/Card";
-import { listarVitrine } from "@/lib/catalogo";
+import { Dados } from "@/components/loja/Dados";
+import { categoriasVitrine, listarVitrine } from "@/lib/catalogo";
 import { obterConfig } from "@/lib/config";
+import { dadosLoja } from "@/lib/seo";
+import { urlSite } from "@/lib/site";
 import { linkWhats } from "@/lib/texto";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function Inicio() {
-  const [destaques, c] = await Promise.all([listarVitrine({ destaque: true, limite: 8 }), obterConfig()]);
+  const [destaques, c, cats] = await Promise.all([listarVitrine({ destaque: true, limite: 8 }), obterConfig(), categoriasVitrine()]);
   const produtos = destaques.length ? destaques : await listarVitrine({ limite: 8 });
   const whats = c.whatsapp && linkWhats(c.whatsapp, "Oi! Queria encomendar uma peça personalizada em hama beads.");
   return (
     <>
+      <Dados json={dadosLoja(urlSite(), c)} />
       <section className="abre">
         <div className="caixa">
           <div className="pilha" style={{ gap: 22 }}>
             <h1>Arte em hama beads, montada conta por conta</h1>
-            <p>Chaveiros, ímãs, quadros e enfeites artesanais para presentear ou colorir a sua casa.</p>
+            <p>Personagens, bichinhos, letras, chaveiros e ímãs feitos à mão para presentear ou colorir a sua casa.</p>
             <div className="linha"><Link className="btn" href="/produtos">Ver produtos</Link></div>
           </div>
-          <Contas className="placa" nome="tucano" alt="Tucano colorido montado com hama beads sobre uma placa de pinos" margem={1} />
+          <Contas className="placa" nome="tucano" alt="Tucano colorido montado com hama beads sobre uma placa de pinos" principal />
         </div>
       </section>
       <section className="secao" aria-labelledby="t-destaques">
@@ -30,13 +37,22 @@ export default async function Inicio() {
             </>
           ) : (
             <div className="vazio">
-              <Contas className="arte" nome="coracao" alt="" pino="#f3c9dc" />
+              <Contas className="arte" nome="coracao" alt="" />
               <h2 id="t-destaques">As primeiras peças estão a caminho</h2>
               <p>Estamos preparando a vitrine. Volte em breve para ver as novidades.</p>
             </div>
           )}
         </div>
       </section>
+      {cats.length > 0 && (
+        <section className="secao" style={{ paddingTop: 0 }} aria-labelledby="t-categorias">
+          <div className="caixa pilha" style={{ gap: 22 }}>
+            <h2 id="t-categorias">Compre por tema</h2>
+            <nav className="cats" aria-labelledby="t-categorias">{cats.map((k) => <Link key={k.id} href={`/categorias/${k.slug}`}>{k.nome}</Link>)}</nav>
+            <p style={{ maxWidth: "68ch" }}>Hama beads são continhas coloridas encaixadas uma a uma e unidas com calor, como uma pixel art que dá para segurar. <Link className="link" href="/o-que-sao-hama-beads">Veja como as peças são feitas</Link>.</p>
+          </div>
+        </section>
+      )}
       <section className="passos secao">
         <div className="caixa">
           <h2>Como comprar</h2>
@@ -55,7 +71,7 @@ export default async function Inicio() {
               <p style={{ maxWidth: "52ch" }}>Mande sua ideia pelo WhatsApp: um nome, um bichinho ou um desenho de que você gosta. A gente diz se dá para montar, quanto custa e em quanto tempo fica pronta.</p>
               <a className="btn" href={whats} target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
             </div>
-            <Contas className="arte" nome="arcoiris" alt="" pino="#e0b41f" margem={0} />
+            <Contas className="arte" nome="arcoiris" alt="" />
           </div>
         </section>
       )}

@@ -19,13 +19,14 @@ export default async function Loja({ children }: { children: React.ReactNode }) 
             <h2>{c.nomeLoja}</h2>
             <p className="suave">Peças feitas à mão com hama beads, conta por conta. Pagamento por Pix.</p>
             {(c.vendedorNome || c.vendedorDocumento || c.vendedorEndereco) && (
-              <p className="suave pequeno">{[c.vendedorNome, c.vendedorDocumento, c.vendedorEndereco].filter(Boolean).join(" · ")}</p>
+              <p className="suave pequeno" data-nosnippet="">{[c.vendedorNome, c.vendedorDocumento, c.vendedorEndereco].filter(Boolean).join(" · ")}</p>
             )}
           </div>
           <nav aria-label="Ajuda">
             <h2>Ajuda</h2>
             <ul>
               <li><Link href="/acompanhar">Acompanhar pedido</Link></li>
+              <li><Link href="/o-que-sao-hama-beads">O que são hama beads</Link></li>
               <li><Link href="/trocas">Trocas e devoluções</Link></li>
               <li><Link href="/privacidade">Privacidade</Link></li>
             </ul>

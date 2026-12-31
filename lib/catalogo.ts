@@ -8,16 +8,16 @@ export type Produto = {
   id: string; nome: string; slug: string; descricao: string; medidas: string;
   categoria_id: string | null; categoria_nome: string | null; categoria_slug: string | null;
   ativo: boolean; destaque: boolean; personalizavel: boolean; prazo_dias: number;
-  opcoes: Opcao[]; imagens: Imagem[];
+  opcoes: Opcao[]; imagens: Imagem[]; atualizado_em: Date;
 };
 
-/** Endereço da foto. As fotos nunca mudam depois de enviadas, então ficam em cache para sempre. */
-export const urlImagem = (id: string, tamanho: "p" | "g" = "p") => `/img/${id}/${tamanho}`;
+/** Endereço da foto: p (lista), g (página da peça) ou c (JPEG para a prévia de links). As fotos nunca mudam depois de enviadas, então ficam em cache para sempre. */
+export const urlImagem = (id: string, tamanho: "p" | "g" | "c" = "p") => `/img/${id}/${tamanho}`;
 
 function consulta(filtro: ReturnType<ReturnType<typeof db>>, ordem: ReturnType<ReturnType<typeof db>>) {
   return db()<Produto[]>`
     select p.id, p.nome, p.slug, p.descricao, p.medidas, p.categoria_id, c.nome as categoria_nome, c.slug as categoria_slug,
-      p.ativo, p.destaque, p.personalizavel, p.prazo_dias,
+      p.ativo, p.destaque, p.personalizavel, p.prazo_dias, p.atualizado_em,
       coalesce((select json_agg(json_build_object('id', o.id, 'nome', o.nome, 'preco', o.preco, 'estoque', o.estoque) order by o.posicao, o.id)
         from opcoes o where o.produto_id = p.id), '[]') as opcoes,
       coalesce((select json_agg(json_build_object('id', i.id, 'alt', i.alt) order by i.posicao, i.criado_em)

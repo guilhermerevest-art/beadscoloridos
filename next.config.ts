@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { urlSite } from "./lib/site";
 
 const dev = process.env.NODE_ENV === "development";
 const csp = [
@@ -18,6 +19,13 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["sharp", "postgres"],
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // O endereço da Vercel leva ao endereço oficial, para o Google não ver duas lojas iguais.
+  // Painel e API ficam de fora: tarefas agendadas não seguem redirecionamento.
+  async redirects() {
+    const u = urlSite();
+    if (process.env.VERCEL_ENV !== "production" || u.endsWith(".vercel.app")) return [];
+    return [{ source: "/:path((?!admin|api|_next).*)", has: [{ type: "host", value: "beadscoloridos.vercel.app" }], destination: `${u}/:path`, permanent: true }];
+  },
   async headers() {
     return [
       {

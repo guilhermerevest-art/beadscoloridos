@@ -16,8 +16,8 @@
 
 .grade { display: grid; gap: clamp(18px, 2.6vw, 32px) clamp(12px, 2vw, 26px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .card a { display: grid; gap: 6px; text-decoration: none; }
-.card h3 { margin-top: 8px; }
-.card a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.card :is(h2, h3) { margin-top: 8px; font-size: 1.15rem; }
+.card a:hover :is(h2, h3) { text-decoration: underline; text-underline-offset: 4px; }
 .card .preco { font-size: 1.15rem; }
 .preco small { font: 500 .88rem var(--corpo); color: var(--suave); }
 .foto { position: relative; display: block; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; background: var(--rosa-claro); }
@@ -92,7 +92,8 @@
 
 .texto { max-width: 68ch; display: grid; gap: 14px; }
 .texto h2 { margin-top: 18px; font-size: 1.4rem; }
-.texto ul { list-style: disc; padding-left: 22px; display: grid; gap: 6px; }
+.texto :is(ul, ol) { list-style: disc; padding-left: 22px; display: grid; gap: 6px; }
+.texto ol { list-style: decimal; }
 .rodape { background: var(--tinta); color: #fff; }
 .rodape .caixa { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; padding-block: 40px; }
 .rodape h2 { font-size: 1.15rem; margin-bottom: 6px; }

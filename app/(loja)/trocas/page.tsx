@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { obterConfig } from "@/lib/config";
-export const metadata: Metadata = { title: "Trocas e devoluções" };
+export const metadata: Metadata = { title: "Trocas e devoluções", description: "Como trocar ou devolver uma peça da Beads Coloridos: desistência em até 7 dias, com reembolso por Pix, e 90 dias para avisar sobre defeito.", alternates: { canonical: "/trocas" } };
 export default async function P() {
   const c = await obterConfig();
   const canal = c.whatsapp ? "pelo WhatsApp que está no fim da página" : c.emailContato ? `pelo e-mail ${c.emailContato}` : "pelos contatos no fim da página";
