@@ -87,16 +87,17 @@ export function Conexao({ numeroLoja }: { numeroLoja: string }) {
       ) : modo === null ? (
         <div className="pilha" style={{ gap: 26 }}>
           <div className="pilha">
-            <h3>Estou no celular desse WhatsApp</h3>
-            <p>Você recebe um código de 8 letras e números para digitar no próprio WhatsApp.</p>
-            <Campo rotulo="Número do WhatsApp com DDD" type="tel" inputMode="tel" autoComplete="tel-national" value={numero} onChange={(e) => setNumero(e.target.value)} maxLength={20} />
-            <button type="button" className="btn" onClick={() => pedir("codigo", true)}>Receber código</button>
+            <p>Toque no botão, espere o QR Code aparecer e leia com o celular do WhatsApp da loja. O resto é automático.</p>
+            <button type="button" className="btn" onClick={() => pedir("qr", true)}>Conectar WhatsApp</button>
           </div>
-          <div className="pilha">
-            <h3>Estou em outro aparelho</h3>
-            <p>Mostramos um QR Code para você ler com o celular do WhatsApp.</p>
-            <button type="button" className="btn claro" onClick={() => pedir("qr", true)}>Mostrar QR Code</button>
-          </div>
+          <details>
+            <summary>O WhatsApp está neste mesmo celular?</summary>
+            <div className="pilha" style={{ marginTop: 14 }}>
+              <p>Como não dá para ler o QR Code da própria tela, você recebe um código de 8 letras e números para digitar no WhatsApp.</p>
+              <Campo rotulo="Número do WhatsApp com DDD" type="tel" inputMode="tel" autoComplete="tel-national" value={numero} onChange={(e) => setNumero(e.target.value)} maxLength={20} />
+              <button type="button" className="btn claro" onClick={() => pedir("codigo", true)}>Receber código</button>
+            </div>
+          </details>
         </div>
       ) : (
         <div className="pilha">
@@ -162,10 +163,15 @@ export function Servidor({ c, aberto }: { c: C; aberto: boolean }) {
     <details className="secao-config" open={aberto}>
       <summary>Servidor da Evolution API</summary>
       <form {...form} className="pilha" style={{ marginTop: 14 }}>
-        <p className="suave">É o servidor que envia as mensagens. Quem instalou a Evolution API tem estes dados.</p>
+        <p className="suave">Preencha uma vez só. Depois de salvar, a loja cria a instância e mostra o QR Code para conectar.</p>
         <Campo rotulo="Endereço" placeholder="https://api.seusite.com.br" name="evolutionUrl" type="url" inputMode="url" defaultValue={c.evolutionUrl} maxLength={300} autoCapitalize="none" spellCheck={false} erro={erro("evolutionUrl")} />
         <Campo rotulo="Chave da API (global)" dica={c.temEvolutionChave ? "Já existe uma chave guardada. Deixe em branco para manter." : "É a AUTHENTICATION_API_KEY do servidor. Fica guardada e não aparece mais na tela."} name="evolutionChave" type="password" autoComplete="new-password" maxLength={300} erro={erro("evolutionChave")} />
-        <Campo rotulo="Nome da instância (opcional)" dica="Em branco, a loja cria uma para você." name="evolutionInstancia" defaultValue={c.evolutionInstancia} maxLength={60} autoCapitalize="none" spellCheck={false} erro={erro("evolutionInstancia")} />
+        <details open={!!erro("evolutionInstancia") || undefined}>
+          <summary>Já tenho uma instância criada</summary>
+          <div style={{ marginTop: 14 }}>
+            <Campo rotulo="Nome da instância" dica="Só preencha para usar uma instância que já existe." name="evolutionInstancia" defaultValue={c.evolutionInstancia} maxLength={60} autoCapitalize="none" spellCheck={false} erro={erro("evolutionInstancia")} />
+          </div>
+        </details>
         <Retorno estado={estado} />
         <div><Enviar pendente={pendente}>Salvar servidor</Enviar></div>
       </form>
