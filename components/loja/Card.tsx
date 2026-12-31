@@ -16,6 +16,7 @@ export function Card({ p, cedo }: { p: Produto; cedo?: boolean }) {
         <h3>{p.nome}</h3>
         <span className="preco">{Math.max(...precos) > min && <small>a partir de </small>}{reais(min)}</span>
         {p.opcoes.every((o) => o.estoque == null) && <span className="pequeno suave">Sob encomenda</span>}
+        {p.prazo_dias === 0 && p.opcoes.some((o) => (o.estoque ?? 0) > 0) && <span className="pequeno suave">Pronta entrega</span>}
       </Link>
     </li>
   );
