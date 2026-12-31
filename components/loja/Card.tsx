@@ -11,10 +11,11 @@ export function Card({ p, cedo }: { p: Produto; cedo?: boolean }) {
       <Link href={`/produtos/${p.slug}`}>
         <span className="foto">
           {img ? <img src={urlImagem(img.id)} alt="" width="560" height="560" loading={cedo ? "eager" : "lazy"} decoding="async" /> : <span className="sem-foto">Foto em breve</span>}
-          {esgotado(p) ? <span className="etiqueta selo">Esgotado</span> : p.opcoes.every((o) => o.estoque == null) ? <span className="etiqueta selo">Sob encomenda</span> : null}
+          {esgotado(p) && <span className="etiqueta selo">Esgotado</span>}
         </span>
         <h3>{p.nome}</h3>
         <span className="preco">{Math.max(...precos) > min && <small>a partir de </small>}{reais(min)}</span>
+        {p.opcoes.every((o) => o.estoque == null) && <span className="pequeno suave">Sob encomenda</span>}
       </Link>
     </li>
   );

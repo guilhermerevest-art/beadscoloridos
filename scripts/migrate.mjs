@@ -12,7 +12,7 @@ const sql = postgres(url, { max: 1, ssl: "prefer", connect_timeout: 15, onnotice
 
 try {
   const pasta = new URL("../migrations/", import.meta.url);
-  const arquivos = (await readdir(pasta)).filter((f) => f.endsWith(".sql")).sort();
+  const arquivos = (await readdir(pasta)).filter((f) => /\.(sql|mjs)$/.test(f)).sort();
   await sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(7203114)`;
     const existentes = (await tx`select tablename from pg_tables where schemaname = current_schema()`).map((t) => t.tablename);
@@ -28,7 +28,8 @@ try {
     const feitas = new Set((await tx`select nome from _migracoes_loja`).map((r) => r.nome));
     for (const f of arquivos) {
       if (feitas.has(f)) continue;
-      await tx.unsafe(await readFile(new URL(f, pasta), "utf8"));
+      if (f.endsWith(".mjs")) await (await import(new URL(f, pasta).href)).default(tx);
+      else await tx.unsafe(await readFile(new URL(f, pasta), "utf8"));
       await tx`insert into _migracoes_loja (nome) values (${f})`;
       console.log("Migração aplicada:", f);
     }
